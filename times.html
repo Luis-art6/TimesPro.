@@ -1,0 +1,1025 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Organizador de Tarefas Pro</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+    
+    :root {
+      --gold: #d4af37;
+      --gold-light: #f4d03f;
+      --gold-dark: #b8860b;
+      --gold-alpha: rgba(212, 175, 55, 0.1);
+      --dark-bg: #000000;
+      --darker-bg: #0a0a0a;
+      --card-bg: #111111;
+      --card-hover: #1a1a1a;
+      --border: #222222;
+      --border-light: #333333;
+      --text-primary: #ffffff;
+      --text-secondary: #cccccc;
+      --text-muted: #666666;
+    }
+    
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--dark-bg);
+      color: var(--text-secondary);
+      line-height: 1.6;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    
+    /* Animated Background */
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: 
+        radial-gradient(ellipse at 20% 50%, var(--gold-alpha) 0%, transparent 50%),
+        radial-gradient(ellipse at 80% 20%, var(--gold-alpha) 0%, transparent 50%),
+        radial-gradient(ellipse at 40% 80%, var(--gold-alpha) 0%, transparent 50%);
+      z-index: -1;
+      animation: float 20s ease-in-out infinite;
+    }
+    
+    @keyframes float {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-20px) rotate(1deg); }
+    }
+    
+    header {
+      background: linear-gradient(135deg, var(--card-bg) 0%, var(--border) 100%);
+      padding: 32px 20px;
+      text-align: center;
+      border-bottom: 2px solid var(--gold);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.8);
+      position: relative;
+      overflow: hidden;
+    }
+    
+    header::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: linear-gradient(45deg, transparent 30%, var(--gold-alpha) 50%, transparent 70%);
+      animation: shimmer 8s linear infinite;
+    }
+    
+    @keyframes shimmer {
+      0% { transform: translateX(-100%) translateY(-100%) rotate(45deg); }
+      100% { transform: translateX(100%) translateY(100%) rotate(45deg); }
+    }
+    
+    header h1 {
+      font-size: 32px;
+      font-weight: 700;
+      color: var(--text-primary);
+      letter-spacing: -0.02em;
+      position: relative;
+      z-index: 1;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+    }
+    
+    #loginScreen {
+      display: block;
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 80px 20px;
+      text-align: center;
+      position: relative;
+    }
+    
+    #mainApp {
+      display: none;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 40px 20px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 40px;
+    }
+    
+    .login-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 48px 40px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+      backdrop-filter: blur(10px);
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .login-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, var(--gold), var(--gold-light));
+    }
+    
+    .login-motto {
+      font-size: 24px;
+      font-weight: 300;
+      color: var(--gold-light);
+      margin-bottom: 12px;
+      font-style: italic;
+      letter-spacing: 0.5px;
+    }
+    
+    .login-title {
+      font-size: 28px;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 40px;
+      letter-spacing: -0.01em;
+    }
+    
+    .password-field {
+      position: relative;
+      margin-bottom: 32px;
+    }
+    
+    .password-field input {
+      width: 100%;
+      background: var(--darker-bg);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 20px;
+      color: var(--text-secondary);
+      font-size: 16px;
+      font-weight: 400;
+      transition: all 0.3s ease;
+      text-align: center;
+      letter-spacing: 2px;
+    }
+    
+    .password-field input:focus {
+      outline: none;
+      border-color: var(--gold);
+      background: var(--card-bg);
+      box-shadow: 0 0 0 4px var(--gold-alpha);
+      transform: translateY(-2px);
+    }
+    
+    .login-btn {
+      width: 100%;
+      background: linear-gradient(135deg, var(--gold) 0%, var(--gold-light) 100%);
+      border: none;
+      border-radius: 12px;
+      padding: 16px 32px;
+      color: var(--dark-bg);
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    
+    .login-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 30px rgba(212, 175, 55, 0.3);
+    }
+    
+    .section-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 32px;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
+      position: relative;
+      transition: transform 0.3s ease;
+    }
+    
+    .section-card:hover {
+      transform: translateY(-4px);
+    }
+    
+    .section-title {
+      font-size: 24px;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 24px;
+      padding-bottom: 12px;
+      border-bottom: 2px solid var(--gold);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    
+    .section-title::before {
+      content: '';
+      width: 8px;
+      height: 8px;
+      background: var(--gold);
+      border-radius: 50%;
+      animation: pulse 2s infinite;
+    }
+    
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(1.2); }
+    }
+    
+    .input-group {
+      display: flex;
+      gap: 16px;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+    }
+    
+    input[type="text"], 
+    input[type="time"], 
+    input[type="date"],
+    select,
+    textarea {
+      background: var(--darker-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 18px;
+      color: var(--text-secondary);
+      font-size: 14px;
+      font-weight: 400;
+      flex: 1;
+      min-width: 200px;
+      transition: all 0.3s ease;
+    }
+    
+    textarea {
+      min-height: 80px;
+      resize: vertical;
+      font-family: inherit;
+    }
+    
+    input[type="text"]:focus, 
+    input[type="time"]:focus,
+    input[type="date"]:focus,
+    select:focus,
+    textarea:focus {
+      outline: none;
+      border-color: var(--gold);
+      background: var(--card-bg);
+      box-shadow: 0 0 0 3px var(--gold-alpha);
+      transform: translateY(-1px);
+    }
+    
+    input[type="time"], 
+    input[type="date"] {
+      flex: 0 0 auto;
+      min-width: 160px;
+    }
+    
+    select {
+      flex: 0 0 auto;
+      min-width: 120px;
+    }
+    
+    input::placeholder,
+    textarea::placeholder {
+      color: var(--text-muted);
+    }
+    
+    .btn-primary {
+      background: linear-gradient(135deg, var(--gold) 0%, var(--gold-light) 100%);
+      border: none;
+      border-radius: 12px;
+      padding: 14px 24px;
+      color: var(--dark-bg);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      min-width: 120px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(212, 175, 55, 0.4);
+    }
+    
+    .task {
+      background: var(--darker-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      margin: 16px 0;
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .task::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 4px;
+      background: var(--gold);
+      transform: scaleY(0);
+      transition: transform 0.3s ease;
+    }
+    
+    .task:hover {
+      background: var(--card-hover);
+      border-color: var(--border-light);
+      transform: translateX(8px);
+    }
+    
+    .task:hover::before {
+      transform: scaleY(1);
+    }
+    
+    .task.done {
+      opacity: 0.6;
+      background: var(--card-bg);
+    }
+    
+    .task.done .task-content {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+    
+    .task-checkbox {
+      width: 20px;
+      height: 20px;
+      border: 2px solid var(--gold);
+      border-radius: 6px;
+      background: transparent;
+      cursor: pointer;
+      position: relative;
+      transition: all 0.3s ease;
+      flex-shrink: 0;
+      margin-top: 4px;
+    }
+    
+    .task-checkbox:checked {
+      background: var(--gold);
+      border-color: var(--gold);
+    }
+    
+    .task-checkbox:checked::after {
+      content: '✓';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      color: var(--dark-bg);
+      font-size: 14px;
+      font-weight: bold;
+    }
+    
+    .task-content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    
+    .task-title {
+      font-size: 16px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      cursor: pointer;
+      padding: 4px;
+      border-radius: 6px;
+      transition: background-color 0.3s ease;
+    }
+    
+    .task-title:hover {
+      background: var(--border);
+    }
+    
+    .task-title.editing {
+      background: var(--card-bg);
+      border: 1px solid var(--gold);
+    }
+    
+    .task-description {
+      font-size: 14px;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 4px;
+      border-radius: 6px;
+      transition: background-color 0.3s ease;
+      min-height: 20px;
+    }
+    
+    .task-description:hover {
+      background: var(--border);
+    }
+    
+    .task-description.editing {
+      background: var(--card-bg);
+      border: 1px solid var(--gold);
+    }
+    
+    .task-meta {
+      display: flex;
+      gap: 16px;
+      font-size: 12px;
+      color: var(--text-muted);
+      flex-wrap: wrap;
+    }
+    
+    .task-time, .task-period {
+      background: var(--gold-alpha);
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-weight: 600;
+      color: var(--gold-light);
+    }
+    
+    .task-date {
+      color: var(--text-muted);
+    }
+    
+    .task-actions {
+      display: flex;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    
+    .btn-edit {
+      background: var(--gold-alpha);
+      border: 1px solid var(--gold);
+      border-radius: 8px;
+      padding: 8px 12px;
+      color: var(--gold);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    
+    .btn-edit:hover {
+      background: var(--gold);
+      color: var(--dark-bg);
+      transform: translateY(-1px);
+    }
+    
+    .btn-remove {
+      background: #2d1a1a;
+      border: 1px solid #4a2828;
+      border-radius: 8px;
+      padding: 8px 12px;
+      color: #ff6b6b;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    
+    .btn-remove:hover {
+      background: #3d2424;
+      border-color: #5a3030;
+      transform: translateY(-1px);
+    }
+    
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 8px;
+      margin-top: 20px;
+    }
+    
+    .calendar-day {
+      aspect-ratio: 1;
+      background: var(--darker-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      position: relative;
+    }
+    
+    .calendar-day:hover {
+      background: var(--card-hover);
+      border-color: var(--gold);
+      transform: scale(1.05);
+    }
+    
+    .calendar-day.selected {
+      background: var(--gold);
+      color: var(--dark-bg);
+      border-color: var(--gold);
+    }
+    
+    .calendar-day.has-tasks::after {
+      content: '';
+      position: absolute;
+      bottom: 2px;
+      right: 2px;
+      width: 6px;
+      height: 6px;
+      background: var(--gold-light);
+      border-radius: 50%;
+    }
+    
+    .calendar-header {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    
+    .calendar-header-day {
+      padding: 8px;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--gold-light);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    
+    .calendar-controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+    
+    .calendar-month {
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+    
+    .calendar-nav {
+      background: var(--darker-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      color: var(--text-secondary);
+      font-size: 14px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    
+    .calendar-nav:hover {
+      background: var(--card-hover);
+      border-color: var(--gold);
+    }
+    
+    #listaTarefas:empty::after {
+      content: "Nenhuma tarefa adicionada ainda";
+      display: block;
+      text-align: center;
+      color: var(--text-muted);
+      font-style: italic;
+      padding: 40px 20px;
+      background: var(--darker-bg);
+      border-radius: 12px;
+      border: 2px dashed var(--border);
+      margin-top: 20px;
+    }
+    
+    .input-edit {
+      background: var(--card-bg) !important;
+      border: 1px solid var(--gold) !important;
+      color: var(--text-primary) !important;
+      padding: 4px 8px !important;
+      border-radius: 6px !important;
+      font-size: inherit !important;
+      font-family: inherit !important;
+      width: 100% !important;
+    }
+    
+    .full-width {
+      width: 100%;
+    }
+    
+    @media (max-width: 768px) {
+      #mainApp {
+        grid-template-columns: 1fr;
+        gap: 30px;
+      }
+      
+      .input-group {
+        flex-direction: column;
+      }
+      
+      input[type="time"], 
+      input[type="date"],
+      select {
+        min-width: 100%;
+      }
+      
+      .task {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 16px;
+      }
+      
+      .task-actions {
+        align-self: flex-end;
+      }
+      
+      .login-card {
+        padding: 32px 24px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>TimesPro</h1>
+  </header>
+
+  <div id="loginScreen">
+    <div class="login-card">
+      <div class="login-motto">Bem vindo</div>
+      <h2 class="login-title">Acesso Seguro</h2>
+      <div class="password-field">
+        <input type="password" id="senha" placeholder="Digite sua senha" />
+      </div>
+      <button class="login-btn" onclick="verificarSenha()">Entrar</button>
+    </div>
+  </div>
+
+  <div id="mainApp">
+    <div class="section-card">
+      <h2 class="section-title">Adicionar Tarefa</h2>
+      <div class="input-group">
+        <input type="text" id="titulo" placeholder="Título da tarefa" />
+        <input type="time" id="horario" placeholder="Horário (opcional)" />
+        <select id="periodo">
+          <option value="">Período</option>
+          <option value="manha">Manhã</option>
+          <option value="tarde">Tarde</option>
+        </select>
+        <input type="date" id="data" />
+      </div>
+      <div class="input-group">
+        <textarea id="descricao" placeholder="Descrição (opcional)" class="full-width"></textarea>
+      </div>
+      <button class="btn-primary" onclick="adicionarTarefa()">Adicionar Tarefa</button>
+      
+      <h3 class="section-title" style="margin-top: 32px; font-size: 20px;">Calendário</h3>
+      <div class="calendar-controls">
+        <button class="calendar-nav" onclick="mesAnterior()">‹ Anterior</button>
+        <div class="calendar-month" id="mesAtual"></div>
+        <button class="calendar-nav" onclick="proximoMes()">Próximo ›</button>
+      </div>
+      <div class="calendar-header">
+        <div class="calendar-header-day">Dom</div>
+        <div class="calendar-header-day">Seg</div>
+        <div class="calendar-header-day">Ter</div>
+        <div class="calendar-header-day">Qua</div>
+        <div class="calendar-header-day">Qui</div>
+        <div class="calendar-header-day">Sex</div>
+        <div class="calendar-header-day">Sáb</div>
+      </div>
+      <div class="calendar-grid" id="calendario"></div>
+    </div>
+
+    <div class="section-card">
+      <h2 class="section-title">Minhas Tarefas</h2>
+      <div id="listaTarefas"></div>
+    </div>
+  </div>
+
+  <script>
+    const SENHA_CORRETA = "81633620";
+    let dataAtual = new Date();
+    let dataSelecionada = new Date();
+    let editandoTarefa = null;
+
+    document.getElementById("loginScreen").style.display = "block";
+    document.getElementById("mainApp").style.display = "none";
+
+    // Define a data de hoje como padrão
+    document.getElementById("data").valueAsDate = new Date();
+
+    function verificarSenha() {
+      const senha = document.getElementById("senha").value;
+      if (senha === SENHA_CORRETA) {
+        document.getElementById("loginScreen").style.display = "none";
+        document.getElementById("mainApp").style.display = "grid";
+        carregarTarefas();
+        atualizarCalendario();
+      } else {
+        alert("Senha incorreta!");
+        document.getElementById("senha").value = "";
+      }
+    }
+
+    function adicionarTarefa() {
+      const titulo = document.getElementById("titulo").value;
+      const horario = document.getElementById("horario").value;
+      const periodo = document.getElementById("periodo").value;
+      const data = document.getElementById("data").value;
+      const descricao = document.getElementById("descricao").value;
+      
+      if (!titulo || !data) {
+        return alert("Preencha pelo menos o título e a data.");
+      }
+      
+      const tarefa = { 
+        titulo, 
+        horario: horario || null,
+        periodo: periodo || null,
+        data,
+        descricao: descricao || null,
+        feito: false,
+        id: Date.now()
+      };
+      
+      let tarefas = JSON.parse(localStorage.getItem("tarefas")) || [];
+      tarefas.push(tarefa);
+      localStorage.setItem("tarefas", JSON.stringify(tarefas));
+      
+      document.getElementById("titulo").value = "";
+      document.getElementById("horario").value = "";
+      document.getElementById("periodo").value = "";
+      document.getElementById("descricao").value = "";
+      document.getElementById("data").valueAsDate = new Date();
+      
+      carregarTarefas();
+      atualizarCalendario();
+    }
+
+    function carregarTarefas() {
+      const container = document.getElementById("listaTarefas");
+      container.innerHTML = "";
+      let tarefas = JSON.parse(localStorage.getItem("tarefas")) || [];
+      
+      // Ordenar tarefas por data e horário
+      tarefas.sort((a, b) => {
+        const dataA = new Date(a.data + (a.horario ? ' ' + a.horario : ''));
+        const dataB = new Date(b.data + (b.horario ? ' ' + b.horario : ''));
+        return dataA - dataB;
+      });
+      
+      tarefas.forEach((tarefa, index) => {
+        const div = document.createElement("div");
+        div.className = "task" + (tarefa.feito ? " done" : "");
+        
+        const dataFormatada = new Date(tarefa.data + 'T00:00:00').toLocaleDateString('pt-BR');
+        
+        let metaHtml = `<span class="task-date">${dataFormatada}</span>`;
+        if (tarefa.horario) {
+          metaHtml += `<span class="task-time">${tarefa.horario}</span>`;
+        }
+        if (tarefa.periodo) {
+          const periodoTexto = tarefa.periodo === 'manha' ? 'Manhã' : 'Tarde';
+          metaHtml += `<span class="task-period">${periodoTexto}</span>`;
+        }
+        
+        div.innerHTML = `
+          <input type="checkbox" class="task-checkbox" ${tarefa.feito ? "checked" : ""} onchange="marcarComoFeito(${tarefa.id})">
+          <div class="task-content">
+            <div class="task-title" onclick="editarTitulo(${tarefa.id})" id="titulo-${tarefa.id}">${tarefa.titulo}</div>
+            ${tarefa.descricao ? `<div class="task-description" onclick="editarDescricao(${tarefa.id})" id="descricao-${tarefa.id}">${tarefa.descricao}</div>` : '<div class="task-description" onclick="editarDescricao('+tarefa.id+')" id="descricao-'+tarefa.id+'" style="font-style: italic; color: var(--text-muted);">Clique para adicionar descrição</div>'}
+            <div class="task-meta">
+              ${metaHtml}
+            </div>
+          </div>
+          <div class="task-actions">
+            <button class="btn-edit" onclick="editarTarefa(${tarefa.id})">Editar</button>
+            <button class="btn-remove" onclick="removerTarefa(${tarefa.id})">Remover</button>
+          </div>
+        `;
+        container.appendChild(div);
+      });
+    }
+
+    function editarTitulo(id) {
+      if (editandoTarefa) return;
+      
+      editandoTarefa = id;
+      const elemento = document.getElementById(`titulo-${id}`);
+      const valorAtual = elemento.textContent;
+      
+      const input = document.createElement('input');
+      input.type = 'text';
+      input.value = valorAtual;
+      input.className = 'input-edit';
+      
+      input.onblur = () => finalizarEdicaoTitulo(id, input.value);
+      input.onkeypress = (e) => {
+        if (e.key === 'Enter') {
+          finalizarEdicaoTitulo(id, input.value);
+        }
+      };
+      
+      elemento.innerHTML = '';
+      elemento.appendChild(input);
+      elemento.classList.add('editing');
+      input.focus();
+      input.select();
+    }
+
+    function editarDescricao(id) {
+      if (editandoTarefa) return;
+      
+      editandoTarefa = id;
+      const elemento = document.getElementById(`descricao-${id}`);
+      let tarefas = JSON.parse(localStorage.getItem("tarefas")) || [];
+      const tarefa = tarefas.find(t => t.id === id);
+      const valorAtual = tarefa.descricao || '';
+      
+      const textarea = document.createElement('textarea');
+      textarea.value = valorAtual;
+      textarea.className = 'input-edit';
+      textarea.style.minHeight = '60px';
+      
+      textarea.onblur = () => finalizarEdicaoDescricao(id, textarea.value);
+      textarea.onkeypress = (e) => {
+        if (e.key === 'Enter' && e.ctrlKey) {
+          finalizarEdicaoDescricao(id, textarea.value);
+        }
+      };
+      
+      elemento.innerHTML = '';
+      elemento.appendChild(textarea);
+      elemento.classList.add('editing');
+      textarea.focus();
+      textarea.select();
+    }
+
+    function finalizarEdicaoTitulo(id, novoValor) {
+      if (!novoValor.trim()) {
+        carregarTarefas();
+        editandoTarefa = null;
+        return;
+      }
+      
+      let tarefas = JSON.parse(localStorage.getItem("tarefas")) || [];
+      const tarefa = tarefas.find(t => t.id === id);
+      if (tarefa) {
+        tarefa.titulo = novoValor.trim();
+        localStorage.setItem("tarefas", JSON.stringify(tarefas));
+      }
+      
+      editandoTarefa = null;
+      carregarTarefas();
+    }
+
+    function finalizarEdicaoDescricao(id, novoValor) {
+      let tarefas = JSON.parse(localStorage.getItem("tarefas")) || [];
+      const tarefa = tarefas.find(t => t.id === id);
+      if (tarefa) {
+        tarefa.descricao = novoValor.trim() || null;
+        localStorage.setItem("tarefas", JSON.stringify(tarefas));
+      }
+      
+      editandoTarefa = null;
+      carregarTarefas();
+    }
+
+    function editarTarefa(id) {
+      let tarefas = JSON.parse(localStorage.getItem("tarefas")) || [];
+      const tarefa = tarefas.find(t => t.id === id);
+      if (!tarefa) return;
+      
+      // Preencher formulário com dados da tarefa
+      document.getElementById("titulo").value = tarefa.titulo;
+      document.getElementById("horario").value = tarefa.horario || "";
+      document.getElementById("periodo").value = tarefa.periodo || "";
+      document.getElementById("data").value = tarefa.data;
+      document.getElementById("descricao").value = tarefa.descricao || "";
+      
+      // Remover tarefa atual
+      removerTarefa(id);
+      
+      // Focar no campo título
+      document.getElementById("titulo").focus();
+    }
+
+    function marcarComoFeito(id) {
+      let tarefas = JSON.parse(localStorage.getItem("tarefas")) || [];
+      const tarefa = tarefas.find(t => t.id === id);
+      if (tarefa) {
+        tarefa.feito = !tarefa.feito;
+        localStorage.setItem("tarefas", JSON.stringify(tarefas));
+        carregarTarefas();
+      }
+    }
+
+    function removerTarefa(id) {
+      let tarefas = JSON.parse(localStorage.getItem("tarefas")) || [];
+      tarefas = tarefas.filter(t => t.id !== id);
+      localStorage.setItem("tarefas", JSON.stringify(tarefas));
+      carregarTarefas();
+      atualizarCalendario();
+    }
+
+    function atualizarCalendario() {
+      const calendario = document.getElementById("calendario");
+      const mesAtual = document.getElementById("mesAtual");
+      
+      const meses = [
+        'Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',
+        'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'
+      ];
+      
+      mesAtual.textContent = `${meses[dataAtual.getMonth()]} ${dataAtual.getFullYear()}`;
+      
+      const primeiroDia = new Date(dataAtual.getFullYear(), dataAtual.getMonth(), 1);
+      const ultimoDia = new Date(dataAtual.getFullYear(), dataAtual.getMonth() + 1, 0);
+      const diasNoMes = ultimoDia.getDate();
+      const diaSemanaInicio = primeiroDia.getDay();
+      
+      calendario.innerHTML = "";
+      
+      // Adicionar dias vazios do início
+      for (let i = 0; i < diaSemanaInicio; i++) {
+        const diaVazio = document.createElement("div");
+        diaVazio.className = "calendar-day";
+        calendario.appendChild(diaVazio);
+      }
+      
+      // Adicionar dias do mês
+      const tarefas = JSON.parse(localStorage.getItem("tarefas")) || [];
+      
+      for (let dia = 1; dia <= diasNoMes; dia++) {
+        const diaElemento = document.createElement("div");
+        diaElemento.className = "calendar-day";
+        diaElemento.textContent = dia;
+        
+        const dataStr = `${dataAtual.getFullYear()}-${String(dataAtual.getMonth() + 1).padStart(2, '0')}-${String(dia).padStart(2, '0')}`;
+        const temTarefas = tarefas.some(t => t.data === dataStr);
+        
+        if (temTarefas) {
+          diaElemento.classList.add("has-tasks");
+        }
+        
+        if (dataStr === dataSelecionada.toISOString().split('T')[0]) {
+          diaElemento.classList.add("selected");
+        }
+        
+        diaElemento.onclick = () => selecionarDia(dataStr);
+        calendario.appendChild(diaElemento);
+      }
+    }
+
+    function selecionarDia(dataStr) {
+      dataSelecionada = new Date(dataStr + 'T00:00:00');
+      document.getElementById("data").value = dataStr;
+      atualizarCalendario();
+    }
+
+    function mesAnterior() {
+      dataAtual.setMonth(dataAtual.getMonth() - 1);
+      atualizarCalendario();
+    }
+
+    function proximoMes() {
+      dataAtual.setMonth(dataAtual.getMonth() + 1);
+      atualizarCalendario();
+    }
+
+    // Permitir login com Enter
+    document.getElementById("senha").addEventListener("keypress", function(event) {
+      if (event.key === "Enter") {
+        verificarSenha();
+      }
+    });
+
+    // Permitir adicionar tarefa com Enter
+    document.getElementById("titulo").addEventListener("keypress", function(event) {
+      if (event.key === "Enter") {
+        adicionarTarefa();
+      }
+    });
+
+    // Evitar conflitos de edição
+    document.addEventListener("click", function(event) {
+      if (editandoTarefa && !event.target.classList.contains('input-edit')) {
+        carregarTarefas();
+        editandoTarefa = null;
+      }
+    });
+  </script>
+</body>
+</html>
